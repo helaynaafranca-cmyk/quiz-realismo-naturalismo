@@ -1,0 +1,76 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Quiz: Realismo e Naturalismo</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;font-family:Arial,sans-serif;background:#f8f1e7;color:#3b281f}
+.container{max-width:720px;margin:0 auto;padding:24px 16px 40px}
+.card{background:#fffaf4;border-radius:22px;padding:24px;box-shadow:0 8px 30px #00000012}
+h1{text-align:center;margin:0 0 8px;font-size:28px}
+.subtitle{text-align:center;margin:0 0 24px;color:#765c4d}
+.progress{height:9px;background:#eadfd4;border-radius:10px;overflow:hidden;margin-bottom:24px}
+.bar{height:100%;width:20%;background:#8b5e46;transition:.3s}
+.question{font-size:20px;font-weight:bold;line-height:1.4;margin-bottom:18px}
+.option{display:block;width:100%;padding:14px;margin:10px 0;border:2px solid #dfd0c3;border-radius:14px;background:white;text-align:left;font-size:16px;cursor:pointer}
+.option:hover{background:#f8eee5}
+.option.correct{border-color:#4c8b57;background:#eaf6ec}
+.option.wrong{border-color:#b94a48;background:#fbeaea}
+.feedback{min-height:28px;margin:16px 0;font-weight:bold}
+button.next,.restart{border:0;border-radius:14px;background:#6f4938;color:white;padding:13px 20px;font-size:16px;cursor:pointer}
+button:disabled{opacity:.5;cursor:not-allowed}
+.result{text-align:center}
+.score{font-size:36px;font-weight:bold;margin:18px 0}
+footer{text-align:center;margin-top:18px;color:#8b7669;font-size:13px}
+</style>
+</head>
+<body>
+<div class="container">
+<div class="card">
+<h1>Quiz: Realismo e Naturalismo</h1>
+<p class="subtitle">Teste seus conhecimentos!</p>
+<div class="progress"><div class="bar" id="bar"></div></div>
+<div id="quiz"></div>
+</div>
+<footer>Trabalho escolar — Realismo e Naturalismo</footer>
+</div>
+<script>
+const questions=[
+{q:"Qual foi uma das principais reações do Realismo ao Romantismo?",a:["Valorizar ainda mais a idealização","Abandonar a crítica social","Defender apenas histórias fantásticas","Abandonar a idealização e mostrar a realidade"],c:3},
+{q:"Qual característica é especialmente associada ao Naturalismo?",a:["Idealização dos personagens","Valorização do amor romântico","Foco apenas na fantasia","Influência da hereditariedade e do ambiente"],c:3},
+{q:"Machado de Assis é considerado o principal representante do Realismo brasileiro.",a:["Verdadeiro","Falso"],c:0},
+{q:"Qual obra de Machado de Assis marcou o início do Realismo brasileiro em 1881?",a:["Dom Casmurro","Memórias Póstumas de Brás Cubas","Quincas Borba","O Cortiço"],c:1},
+{q:"Quem foi um dos principais responsáveis pela consolidação do Naturalismo francês?",a:["Machado de Assis","Gustave Flaubert","Aluísio Azevedo","Émile Zola"],c:3}
+];
+let current=0,score=0,answered=false;
+const quiz=document.getElementById("quiz"),bar=document.getElementById("bar");
+function render(){
+answered=false;
+bar.style.width=((current+1)/questions.length*100)+"%";
+const x=questions[current];
+quiz.innerHTML=`<div class="question">${current+1}. ${x.q}</div>
+${x.a.map((v,i)=>`<button class="option" onclick="answer(${i})">${String.fromCharCode(65+i)}) ${v}</button>`).join("")}
+<div class="feedback" id="feedback"></div>
+<button class="next" id="next" onclick="next()" disabled>${current===questions.length-1?"Ver resultado":"Próxima"}</button>`;
+}
+function answer(i){
+if(answered)return;
+answered=true;
+const x=questions[current], opts=document.querySelectorAll(".option");
+opts.forEach((o,n)=>{o.disabled=true;if(n===x.c)o.classList.add("correct");if(n===i&&i!==x.c)o.classList.add("wrong")});
+const f=document.getElementById("feedback");
+if(i===x.c){score++;f.textContent="✓ Resposta correta!";}else{f.textContent="✗ Resposta incorreta."; }
+document.getElementById("next").disabled=false;
+}
+function next(){if(current<questions.length-1){current++;render();}else{result();}}
+function result(){
+bar.style.width="100%";
+quiz.innerHTML=`<div class="result"><h2>Resultado 🎉</h2><div class="score">${score}/${questions.length}</div><p>${score===questions.length?"Parabéns! Você acertou tudo!":"Bom trabalho! Revise o conteúdo e tente novamente."}</p><button class="restart" onclick="restart()">Tentar novamente</button></div>`;
+}
+function restart(){current=0;score=0;render();}
+render();
+</script>
+</body>
+</html>
